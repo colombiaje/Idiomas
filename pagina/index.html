@@ -274,9 +274,9 @@ function wordPrompt(w,sent){
   return BASE+'\n\nExplica la palabra "'+w+'" tal como se usa en esta frase:\n"'+sent+'"\n\nClaves del JSON:\n'+
   '{"lema":"forma base en inglés","categoria":"sustantivo, verbo, adjetivo, adverbio, preposición...","formas":"formas principales (p. ej. go – went – gone; plural; comparativo) o cadena vacía",'+
   '"ipa":"pronunciación IPA americana, entre barras, de la palabra EXACTA tal como aparece en el texto (no de su forma base)","silabas":"sílabas de esa misma palabra exacta, separadas por guiones, con la tónica en MAYÚSCULAS, p. ej. con-SID-er","guia":"cómo suena esa palabra exacta escrita para un hispanohablante, p. ej. kon-SÍ-der","ipa_lema":"IPA de la forma base si es distinta de la palabra exacta, o cadena vacía",'+
-  '"idea":"la idea raíz que capta la palabra en su origen, en una frase breve (p. ej. understand: estar debajo, sostener)",'+
+  '"idea":"la idea raíz que capta la palabra en su origen, en una frase breve (p. ej. understand: estar debajo, sostener); si se apoya en una etimología dudosa, añade (dudosa)",'+
   '"traduccion":"traducción en esta frase","otros":["2 a 4 otros significados frecuentes"],'+
-  '"etimologia":"origen con la palabra de partida (latín, griego, germánico, francés antiguo...) y su sentido; menciona parientes en español si los hay",'+
+  '"etimologia":"origen con la palabra de partida (latín, griego, germánico, francés antiguo...) y su sentido; menciona parientes en español si los hay. Da solo lo que esté bien establecido: si un paso o una ruta por otro idioma es discutido, escribe (ruta discutida); si una interpretación es teoría, escribe (hipótesis no comprobada); no inventes pasos intermedios",'+
   '"formacion":{"tipo":"primitiva, derivada o compuesta","partes":"raíz, prefijos y sufijos con su sentido, p. ej. un- (no) + happi (feliz) + -ness (cualidad)"},'+
   '"ejemplo":{"en":"frase sencilla y moderna con la palabra","es":"su traducción"},'+
   '"arcaica":true o false (si la palabra o este uso es anticuado hoy),"moderno":"equivalente moderno si es arcaica, o cadena vacía"}';
