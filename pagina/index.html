@@ -129,10 +129,11 @@ details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--blue-ink);cursor:pointer}
 ul.sm{margin:2px 0 0;padding-left:20px}
 .err{color:var(--acc)}
+.sheet .aud{padding:10px 16px 0;color:var(--acc);font-size:14px;font-weight:600}
 .dots::after{content:"…";animation:d 1.2s infinite steps(4)}
 @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 </style>
-<div class="sheet" id="sheet" role="dialog" aria-label="Explicación"><div class="in" id="sheetin"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Explicación"><div class="in aud" id="aud" hidden></div><div class="in" id="sheetin"></div></div>
 
 <script>
 {
@@ -241,16 +242,29 @@ function phrasePrompt(p,ctx){
 }
 
 /* ---------- audio ---------- */
+function setAudio(m){const a=$('#aud');a.textContent=m;a.hidden=!m}
 async function speak(text,rate){
-  const t=cap._tts!==undefined?cap._tts:await Promise.race([cap.tts,new Promise(r=>setTimeout(()=>r(null),3000))]);
-  if(t){try{await t.speak(text,{language:'en',rate})}catch(e){if(e&&e.code==='not_granted')cap._tts=null}return}
-  try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate<1?.7:1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  setAudio('Preparando audio…');
+  const t=cap._tts!==undefined?cap._tts:await Promise.race([cap.tts,new Promise(r=>setTimeout(()=>r(undefined),10000))]);
+  if(t){
+    try{setAudio('Reproduciendo (voz de Claude)…');await t.speak(text,{language:'en',rate});setAudio('')}
+    catch(e){setAudio('Voz de Claude: falló ('+((e&&(e.code||e.message))||'sin detalle')+').');if(e&&e.code==='not_granted')cap._tts=null}
+    return;
+  }
+  const why=t===undefined?'la voz de Claude no respondió':'la voz de Claude no está disponible en esta vista';
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){setAudio('Sin audio: '+why+' y este navegador no tiene voz propia.');return}
+  try{
+    const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate<1?.7:1;
+    u.onstart=()=>setAudio('');u.onerror=ev=>setAudio('Voz del navegador: falló ('+(ev.error||'sin detalle')+'); '+why+'.');
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+    setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending&&$('#aud').textContent==='Preparando audio…')setAudio('Sin audio: '+why+' y la voz del navegador no suena.')},2500);
+  }catch(e){setAudio('Sin audio: '+why+'.')}
 }
 
 /* ---------- panel ---------- */
 const sheet=$('#sheet'),sin=$('#sheetin');
 function openSheet(h){sin.innerHTML=h;sheet.classList.add('open');sheet.scrollTop=0}
-function closeSheet(){sheet.classList.remove('open');if(S.ctl)S.ctl.abort()}
+function closeSheet(){sheet.classList.remove('open');setAudio('');if(S.ctl)S.ctl.abort()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 sheet.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
