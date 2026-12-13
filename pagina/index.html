@@ -25,7 +25,7 @@ button{cursor:pointer}
 .top .in{max-width:760px;margin:0 auto}
 .top h1{font:700 34px/1.05 Literata,Georgia,serif;margin:0}
 .top p{margin:6px 0 14px;opacity:.85;font-size:15px}
-.tabs{display:flex;gap:4px}
+.tabs{display:flex;gap:2px;overflow-x:auto}
 .tabs button{background:transparent;border:0;color:#fff;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;font-weight:600;opacity:.8}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--blue-ink);opacity:1}
 </style>
@@ -35,6 +35,7 @@ button{cursor:pointer}
 <div class="tabs" role="tablist">
 <button id="tab-read" role="tab" aria-selected="true">Leer</button>
 <button id="tab-voc" role="tab" aria-selected="false">Vocabulario <span id="vcount"></span></button>
+<button id="tab-pron" role="tab" aria-selected="false">Pronunciar</button>
 </div>
 </div></header>
 
@@ -100,6 +101,44 @@ main{max-width:760px;margin:0 auto;padding:4px 16px 60vh}
 <div id="vlist"><p class="empty">Cargando…</p></div>
 </section>
 
+
+<style>
+#pron{max-width:760px;margin:0 auto;padding:16px 16px 40vh}
+#pron h2{font:700 24px/1.1 Literata,serif;margin:4px 0 10px}
+.limits{border:2px solid var(--blue);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:16px}
+.limits b{color:var(--blue-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.g{background:#2e9e5b}.dot.y{background:#e8b020}.dot.r{background:var(--acc)}
+.card{background:var(--panel);border-radius:16px;padding:18px 16px;text-align:center}
+.card .say{color:var(--soft);font-size:14px}
+.card .target{font:700 44px/1.1 Literata,serif;color:var(--blue-ink);margin:6px 0 2px;overflow-wrap:anywhere}
+.card .vs{color:var(--soft)}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.card .row button{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.card .row svg{width:18px;height:18px}
+.mic{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff;font-size:17px}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.res{margin-top:14px;min-height:28px;font-size:17px;font-weight:600}
+.res.ok{color:#2e9e5b}.res.duda{color:#b9861a}.res.mal,.res.otra{color:var(--acc)}
+.res small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.alert{margin-top:12px;border-left:4px solid var(--acc);background:var(--hl);border-radius:0 10px 10px 0;padding:10px 12px;text-align:start}
+.stat{margin-top:16px;color:var(--soft);font-size:15px}
+#paud{color:var(--soft);font-size:13px;min-height:18px;margin-top:8px}
+.how p{margin:4px 0}
+</style>
+<section id="pron" hidden>
+<h2>Práctica de pronunciación</h2>
+<div class="limits"><b>Qué mide:</b> si el reconocedor de voz entiende tu palabra dicha sola, sin contexto, como un oyente que no adivina. <b>Qué no mide:</b> tu acento, la entonación ni los detalles finos. «Bien» significa que te entienden, no que suenes como un nativo. El reconocedor también se equivoca a veces: cuenta la tendencia de varios intentos, no uno solo.</div>
+<div class="chips" id="chips"></div>
+<div class="card" id="pcard"></div>
+<details class="how" id="phow"><summary>Cómo se hace este sonido</summary><div id="phowin"></div></details>
+<div class="stat" id="pstat"></div>
+</section>
+
 <style>
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:3px solid var(--blue);box-shadow:0 -10px 30px rgba(0,0,0,.18);max-height:72vh;overflow:auto;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .22s ease}
 .sheet.open{transform:none}
@@ -131,6 +170,12 @@ ul.sm{margin:2px 0 0;padding-left:20px}
 .err{color:var(--acc)}
 .pron .close svg{width:16px;height:16px}
 .sheet .aud{padding:10px 16px 0;color:var(--acc);font-size:14px;font-weight:600}
+.sheet .aud.info{color:var(--soft);font-weight:400}
+.snd{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.snd .sym{font:700 24px/1.1 Literata,serif;color:var(--blue-ink);margin-right:8px}
+.snd p{margin:4px 0;font-size:16px}
+.snd .exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.snd .exs button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
 .dots::after{content:"…";animation:d 1.2s infinite steps(4)}
 @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 </style>
@@ -147,7 +192,7 @@ const ICON_SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const S={pages:[],paras:[],pi:0,mode:'word',words:[],start:null,sel:[],cache:{},vocab:[],ctl:null};
 const cap={};
 const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
-['sample','tts','db','user'].forEach(n=>{cap[n]=use(n).then(v=>(cap['_'+n]=v,v)).catch(()=>null)});
+['sample','tts','db','user','dictation'].forEach(n=>{cap[n]=use(n).then(v=>(cap['_'+n]=v,v)).catch(()=>null)});
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- texto y páginas ---------- */
@@ -243,12 +288,12 @@ function phrasePrompt(p,ctx){
 }
 
 /* ---------- audio ---------- */
-function setAudio(m){const a=$('#aud');a.textContent=m;a.hidden=!m}
+function setAudio(m,info){const inP=!$('#pron').hidden;const a=inP?$('#paud'):$('#aud');a.textContent=m;if(!inP){a.hidden=!m;a.classList.toggle('info',!!info)}}
 async function speak(text,rate){
   setAudio('Preparando audio…');
   const t=cap._tts!==undefined?cap._tts:await Promise.race([cap.tts,new Promise(r=>setTimeout(()=>r(undefined),10000))]);
   if(t){
-    try{setAudio('Reproduciendo (voz de Claude)…');await t.speak(text,{language:'en',rate});setAudio('')}
+    try{setAudio('Voz: Claude',true);await t.speak(text,{language:'en',rate})}
     catch(e){setAudio('Voz de Claude: falló ('+((e&&(e.code||e.message))||'sin detalle')+').');if(e&&e.code==='not_granted')cap._tts=null}
     return;
   }
@@ -256,9 +301,9 @@ async function speak(text,rate){
   if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){setAudio('Sin audio: '+why+' y este navegador no tiene voz propia.');return}
   try{
     const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate<1?.7:1;
-    u.onstart=()=>setAudio('');u.onerror=ev=>setAudio('Voz del navegador: falló ('+(ev.error||'sin detalle')+'); '+why+'.');
+    u.onstart=()=>setAudio('Voz: Google (del navegador)',true);u.onerror=ev=>setAudio('Voz del navegador: falló ('+(ev.error||'sin detalle')+'); '+why+'.');
     speechSynthesis.cancel();speechSynthesis.speak(u);
-    setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending&&$('#aud').textContent==='Preparando audio…')setAudio('Sin audio: '+why+' y la voz del navegador no suena.')},2500);
+    setTimeout(()=>{const a=$('#pron').hidden?$('#aud'):$('#paud');if(!speechSynthesis.speaking&&!speechSynthesis.pending&&a.textContent==='Preparando audio…')setAudio('Sin audio: '+why+' y la voz del navegador no suena.')},2500);
   }catch(e){setAudio('Sin audio: '+why+'.')}
 }
 
@@ -275,6 +320,8 @@ sheet.addEventListener('click',e=>{
   else if(a==='slow')speak(b.dataset.t,.7);
   else if(a==='save')saveCurrent(b);
   else if(a==='retry')S.retry&&S.retry();
+  else if(a==='sounds')explainSounds(b.dataset.t);
+  else if(a==='back')S.back&&S.back();
 });
 const head=(title,cls,t)=>'<div class="sh-top"><div class="'+cls+'">'+esc(title)+'</div><button class="close" data-a="close" aria-label="Cerrar">×</button></div>';
 const blk=(h,b)=>b?'<div class="blk"><h3>'+h+'</h3>'+b+'</div>':'';
@@ -297,7 +344,7 @@ async function explainWord(k){
 }
 function showWord(w,d,sent,fromVocab){
   const lemma=d.lema||w;
-  S.cur={tipo:'palabra',texto:w,info:d,contexto:sent||'',pagina:S.pi+1};
+  S.cur={tipo:'palabra',texto:w,info:d,contexto:sent||'',pagina:S.pi+1};S.back=()=>showWord(w,d,sent);
   const diff=String(lemma).toLowerCase()!==w.toLowerCase();
   const id=vid(S.cur);const saved=S.vocab.some(v=>v.id===id);
   const f=d.formacion||{};
@@ -310,7 +357,7 @@ function showWord(w,d,sent,fromVocab){
     '<div class="pron"><span class="ipa">'+esc(d.ipa)+'</span><span>'+esc(d.silabas)+'</span><span>suena: <b>'+esc(d.guia)+'</b></span></div>'+
     (diff?'<div class="pron">Forma base: <b>'+esc(lemma)+'</b>'+(d.ipa_lema?' <span class="ipa">'+esc(d.ipa_lema)+'</span>':'')+' <button class="close" style="width:40px;height:40px" data-a="say" data-t="'+esc(lemma)+'" aria-label="Escuchar forma base">'+ICON_SLOW+'</button></div>':'')+
     '<div class="acts"><button class="pri" data-a="say" data-t="'+esc(w)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(w)+'">'+ICON_SLOW+'Lento</button>'+
-    '<button data-a="save" class="'+(saved?'saved':'')+'">'+ICON_SAVE+(saved?'Guardada':'Guardar')+'</button></div>'+
+    '<button data-a="save" class="'+(saved?'saved':'')+'">'+ICON_SAVE+(saved?'Guardada':'Guardar')+'</button><button data-a="sounds" data-t="'+esc(w)+'">Sonidos</button></div>'+
     (d.arcaica?'<div class="blk arch"><b>Uso antiguo.</b> '+(d.moderno?'Hoy se diría: <b>'+esc(d.moderno)+'</b>':'')+'</div>':'')+
     blk('Idea raíz','<p class="big">'+esc(d.idea)+'</p>')+
     blk('Traducción aquí','<p class="big">'+esc(d.traduccion)+'</p>')+
@@ -332,12 +379,12 @@ async function explainPhrase(a,b){
   catch(e){if(e&&e.name==='AbortError')return;openSheet(head(phrase,'sh-phrase')+'<p class="err">'+esc(failMsg(e))+'</p><div class="acts"><button data-a="retry">Reintentar</button></div>')}
 }
 function showPhrase(p,d,ctx){
-  S.cur={tipo:'frase',texto:p,info:d,contexto:ctx||'',pagina:S.pi+1};
+  S.cur={tipo:'frase',texto:p,info:d,contexto:ctx||'',pagina:S.pi+1};S.back=()=>showPhrase(p,d,ctx);
   const id=vid(S.cur);const saved=S.vocab.some(v=>v.id===id);
   const list=(arr,a,b)=>Array.isArray(arr)&&arr.length?'<ul class="sm">'+arr.map(x=>'<li><b>'+esc(x[a])+'</b>: '+esc(x[b])+'</li>').join('')+'</ul>':'';
   openSheet(head(p,'sh-phrase')+
     '<div class="acts"><button class="pri" data-a="say" data-t="'+esc(p)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(p)+'">'+ICON_SLOW+'Lento</button>'+
-    '<button data-a="save" class="'+(saved?'saved':'')+'">'+ICON_SAVE+(saved?'Guardada':'Guardar')+'</button></div>'+
+    '<button data-a="save" class="'+(saved?'saved':'')+'">'+ICON_SAVE+(saved?'Guardada':'Guardar')+'</button><button data-a="sounds" data-t="'+esc(p)+'">Sonidos</button></div>'+
     blk('Traducción','<p class="big">'+esc(d.traduccion)+'</p>')+
     blk('Palabra por palabra','<p>'+esc(d.literal)+'</p>')+
     blk('Estructura','<p>'+esc(d.estructura)+'</p>')+
@@ -345,6 +392,106 @@ function showPhrase(p,d,ctx){
     blk('Palabras antiguas',list(d.arcaismos,'palabra','moderno'))+
     blk('Nota',d.nota?'<p>'+esc(d.nota)+'</p>':''));
 }
+
+
+/* ---------- sonidos (IPA) ---------- */
+function soundsPrompt(t,isPhrase){
+  return 'Eres profesor de fonética inglesa para un hispanohablante colombiano principiante. Responde SOLO con un objeto JSON válido, sin texto antes ni después, en español.\n\n'+
+  'Analiza la pronunciación estándar estadounidense de '+(isPhrase?'la frase':'la palabra')+' "'+t+'".\n'+
+  (isPhrase?'Incluye solo los sonidos difíciles para un hispanohablante, máximo 8, en orden de aparición.':'Incluye todos sus sonidos en orden (vocales, diptongos y consonantes), sin repetir.')+
+  '\n\nClaves: {"ipa":"transcripción IPA completa entre barras","silabas":"sílabas con la tónica en MAYÚSCULAS",'+
+  '"sonidos":[{"ipa":"símbolo IPA","letras":"letras de la palabra que lo producen","nombre":"nombre sencillo, p. ej. la th de think","como":"cómo se forma: lengua, labios, aire y si vibra la garganta, en 1 o 2 frases claras",'+
+  '"espanol":"sonido español más parecido y en qué se diferencia; si es igual al español, dilo","error":"error típico del hispanohablante con este sonido, o cadena vacía si no hay","ejemplos":["3 palabras inglesas comunes y cortas con este sonido"]}]}';
+}
+async function explainSounds(t){
+  const isPhrase=/\s/.test(t.trim());
+  const key='s|'+t.toLowerCase();
+  const back='<div class="acts"><button data-a="back">‹ Volver</button><button data-a="say" data-t="'+esc(t)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(t)+'">'+ICON_SLOW+'Lento</button></div>';
+  S.retry=()=>explainSounds(t);
+  if(S.cache[key]){showSounds(t,S.cache[key],back);return}
+  openSheet(head('Sonidos: '+t,isPhrase?'sh-phrase':'sh-word')+back+'<p class="loading dots">Analizando los sonidos</p>');
+  try{const d=await ask(soundsPrompt(t,isPhrase));S.cache[key]=d;showSounds(t,d,back)}
+  catch(e){if(e&&e.name==='AbortError')return;openSheet(head('Sonidos: '+t,'sh-phrase')+back+'<p class="err">'+esc(failMsg(e))+'</p><div class="acts"><button data-a="retry">Reintentar</button></div>')}
+}
+function showSounds(t,d,back){
+  const list=(Array.isArray(d.sonidos)?d.sonidos:[]).map(s=>'<div class="snd"><div><span class="sym">'+esc(s.ipa)+'</span><b>'+esc(s.nombre)+'</b>'+(s.letras?' <span style="color:var(--soft)">('+esc(s.letras)+')</span>':'')+'</div>'+
+    '<p><b>Cómo se hace:</b> '+esc(s.como)+'</p><p><b>En español:</b> '+esc(s.espanol)+'</p>'+(s.error?'<p><b>Error típico:</b> '+esc(s.error)+'</p>':'')+
+    (Array.isArray(s.ejemplos)&&s.ejemplos.length?'<div class="exs">'+s.ejemplos.map(x=>'<button data-a="slow" data-t="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>':'')+'</div>').join('');
+  openSheet(head('Sonidos: '+t,/\s/.test(t.trim())?'sh-phrase':'sh-word')+'<div class="pron"><span class="ipa">'+esc(d.ipa)+'</span><span>'+esc(d.silabas)+'</span></div>'+back+
+    '<p style="color:var(--soft);font-size:14px;margin:8px 0 0">Los sonidos sueltos no se pueden reproducir bien con voz sintética: escúchalos dentro de las palabras de ejemplo.</p>'+list);
+}
+
+/* ---------- práctica de pronunciación ---------- */
+const SOUNDS=[
+ {id:'th',sym:'θ',name:'θ — la «th» de think',vs:'s / t',como:'Saca un poco la punta de la lengua entre los dientes y sopla sin hacer vibrar la garganta.',es:'Es la «z» de España (zapato). En Colombia no existe, por eso se cambia por «s» o «t».',err:'Decir «sink» o «tink» en vez de «think».',pairs:[['think','sink'],['three','tree'],['thin','tin'],['thank','tank'],['mouth','mouse'],['path','pass']]},
+ {id:'dh',sym:'ð',name:'ð — la «th» de they',vs:'d',como:'Lengua entre los dientes, igual que θ, pero haciendo vibrar la garganta.',es:'Parecida a la «d» suave de «cada», con la lengua más afuera.',err:'Decir una «d» dura: «day» en vez de «they».',pairs:[['they','day'],['then','den'],['though','dough'],['breathe','breed']]},
+ {id:'i',sym:'ɪ / iː',name:'ɪ corta frente a iː larga',vs:'ship / sheep',como:'ɪ (ship): corta y relajada, entre «i» y «e». iː (sheep): larga y tensa, estirando los labios como al sonreír.',es:'El español tiene una sola «i»; el inglés tiene dos.',err:'Pronunciar las dos como la «i» española.',pairs:[['ship','sheep'],['live','leave'],['sit','seat'],['fill','feel'],['bit','beat'],['it','eat']]},
+ {id:'v',sym:'v / b',name:'v frente a b',vs:'very / berry',como:'v: los dientes de arriba tocan el labio de abajo y la garganta vibra. b: los dos labios se juntan.',es:'En español «b» y «v» suenan igual; en inglés son distintas.',err:'Decir «berry» en vez de «very».',pairs:[['very','berry'],['vote','boat'],['van','ban'],['vest','best']]},
+ {id:'ae',sym:'æ / ɛ / ʌ',name:'æ de bad, ɛ de bed, ʌ de cut',vs:'bad / bed / bud',como:'æ (bad): boca muy abierta, una «a» con la lengua plana tirando a «e». ɛ (bed): una «e» como la española. ʌ (cut): una «a» corta y relajada, con la boca a medio abrir.',es:'El español tiene una sola «a»; el inglés distingue estas tres.',err:'Decir todas como «a» o «e» española.',pairs:[['bad','bed'],['man','men'],['pan','pen'],['cat','cut'],['hat','hut'],['bag','bug']]},
+ {id:'u',sym:'ʊ / uː',name:'ʊ corta frente a uː larga',vs:'full / fool',como:'ʊ (full): corta, relajada, los labios apenas redondeados. uː (fool): larga, con los labios bien redondeados hacia adelante.',es:'El español tiene una sola «u».',err:'Pronunciar las dos como la «u» española.',pairs:[['full','fool'],['pull','pool']]},
+ {id:'sh',sym:'ʃ / tʃ',name:'ʃ de ship frente a tʃ de chip',vs:'ship / chip',como:'ʃ: un soplo continuo, como al pedir silencio («shhh»). tʃ: un golpe corto, como la «ch» española.',es:'La «ch» española es tʃ; ʃ no existe en español.',err:'Decir «chip» en vez de «ship».',pairs:[['ship','chip'],['shoe','chew'],['wash','watch'],['share','chair']]},
+ {id:'z',sym:'z / s',name:'z con vibración frente a s',vs:'zip / sip',como:'z: igual que «s», pero haciendo vibrar la garganta, como el zumbido de una abeja.',es:'En español la «z» suena como «s»; en inglés vibra.',err:'Decir siempre «s»: «rice» en vez de «rise».',pairs:[['zip','sip'],['rise','rice'],['eyes','ice'],['prize','price']]},
+ {id:'h',sym:'h',name:'h aspirada',vs:'hat / at',como:'Un soplo suave de aire, como al empañar un espejo. No raspa la garganta.',es:'No es la «j» española, que raspa, ni es muda como la «h» española.',err:'Omitirla o decirla como «j» fuerte.',pairs:[['hat','at'],['high','eye'],['hold','old'],['heat','eat'],['hair','air']]},
+ {id:'dj',sym:'dʒ / j',name:'dʒ de jet frente a j de yet',vs:'jet / yet',como:'dʒ (jet): un golpe, como la «y» fuerte de «yo» en Colombia. j (yet): una «i» rápida y suave que se desliza a la vocal.',es:'Ojo: la «j» inglesa nunca suena como la «j» española.',err:'Decir «yet» en vez de «jet», o una «j» española.',pairs:[['jet','yet'],['jam','yam'],['joke','yolk'],['jello','yellow']]}
+];
+const ALIAS={eye:['i','aye'],high:['hi'],air:['heir'],dough:['doe'],berry:['bury'],yolk:['yoke'],hair:['hare'],though:['tho']};
+const P={sid:'th',target:'',other:'',listening:false,partials:[],timer:null,stats:{}};
+function same(word,heard){const w=word.toLowerCase();return heard===w||(ALIAS[w]||[]).includes(heard)}
+function pstatsLoad(){P.stats=store.get('pron-stats')||{}}
+function pstatsSave(){store.set('pron-stats',P.stats);if(cap._db&&vcol){try{cap._db.doc(vcol+'/lists/pron/stats').set({stats:P.stats,ts:Date.now()})}catch(e){}}}
+function level(id){const a=(P.stats[id]||[]).slice(-10);if(a.length<5)return {c:'',t:a.length?'Pocos intentos ('+a.length+')':'Sin intentos'};const sc=a.reduce((s,x)=>s+(x==='ok'?1:x==='duda'?.5:0),0)/a.length;const pc=Math.round(sc*100);return pc>=80?{c:'g',t:pc+'% · dominado',pc}:pc>=50?{c:'y',t:pc+'% · en progreso',pc}:{c:'r',t:pc+'% · revisar',pc}}
+function renderChips(){$('#chips').innerHTML=SOUNDS.map(s=>{const l=level(s.id);return '<button data-s="'+s.id+'" aria-pressed="'+(s.id===P.sid)+'"><span class="dot '+l.c+'"></span>'+esc(s.sym)+'</button>'}).join('')}
+function snd(){return SOUNDS.find(s=>s.id===P.sid)}
+function newWord(){const s=snd();const pr=s.pairs[Math.floor(Math.random()*s.pairs.length)];const k=Math.random()<.5?0:1;P.target=pr[k];P.other=pr[1-k];renderCard()}
+function renderCard(res){
+  const s=snd();const l=level(s.id);
+  $('#pcard').innerHTML='<div class="say">Di esta palabra, sola:</div><div class="target">'+esc(P.target)+'</div><div class="vs">no confundir con <b>'+esc(P.other)+'</b> · sonido '+esc(s.sym)+'</div>'+
+   '<div class="row"><button data-p="hear">'+ICON_SPK+'Escuchar</button><button data-p="both">'+ICON_SLOW+'Las dos</button><button class="mic'+(P.listening?' on':'')+'" data-p="mic">'+(P.listening?'Escuchando…':'Decir')+'</button><button data-p="next">Otra ›</button></div>'+
+   '<div class="res '+(res?res.c:'')+'">'+(res?esc(res.t)+(res.s?'<small>'+esc(res.s)+'</small>':''):'')+'</div>'+
+   (l.c==='r'?'<div class="alert"><b>Es necesario revisar la pronunciación de '+esc(s.sym)+'.</b> En tus últimos intentos el reconocedor la confundió a menudo. Abre «Cómo se hace este sonido», escucha las dos palabras y repite despacio.</div>':'')+
+   '<div id="paud"></div>';
+  $('#phowin').innerHTML='<p><b>Cómo se hace:</b> '+esc(s.como)+'</p><p><b>En español:</b> '+esc(s.es)+'</p><p><b>Error típico:</b> '+esc(s.err)+'</p><p><b>Pares para practicar:</b> '+s.pairs.map(p=>esc(p[0]+' / '+p[1])).join(' · ')+'</p>';
+  const a=(P.stats[s.id]||[]);$('#pstat').textContent='Sonido '+s.sym+': '+l.t+(a.length?' · '+a.length+' intentos en total':'')+'. El porcentaje usa los últimos 10 intentos: «bien» vale 1, «dudosa» 0,5.';
+}
+function evaluate(final){
+  const toks=String(final).toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+  const parts=P.partials.map(t=>String(t).toLowerCase().replace(/[^a-z' ]/g,' ').trim()).filter(Boolean);
+  let r;
+  if(!toks.length)r={k:null,c:'otra',t:'No se escuchó nada.',s:'Acerca el micrófono y vuelve a intentar.'};
+  else if(toks.length===1&&same(P.target,toks[0])){
+    const doubt=parts.some(p=>p.split(' ').some(x=>same(P.other,x)));
+    r=doubt?{k:'duda',c:'duda',t:'Dudosa: al final entendió «'+P.target+'», pero primero oyó «'+P.other+'».',s:'Te entienden, pero el sonido aún no es claro.'}:{k:'ok',c:'ok',t:'Bien: se entendió «'+P.target+'».',s:'Recuerda: esto mide que te entienden, no el acento.'};
+  }
+  else if(toks.some(x=>same(P.other,x)))r={k:'mal',c:'mal',t:'Se entendió «'+P.other+'» en lugar de «'+P.target+'».',s:'Revisa el sonido '+snd().sym+': abre «Cómo se hace este sonido».'};
+  else if(toks.some(x=>same(P.target,x)))r={k:'duda',c:'duda',t:'Dudosa: se entendió «'+toks.join(' ')+'».',s:'Aparece la palabra, pero con algo más. Dila sola.'};
+  else r={k:'otra',c:'otra',t:'Se entendió «'+toks.join(' ')+'».',s:'No se reconoció la palabra. Escúchala y repite despacio.'};
+  if(r.k){(P.stats[P.sid]=P.stats[P.sid]||[]).push(r.k);if(P.stats[P.sid].length>50)P.stats[P.sid]=P.stats[P.sid].slice(-50);pstatsSave()}
+  P.listening=false;renderChips();renderCard(r);
+}
+let dict=null,finalText='';
+async function dictInit(){
+  dict=await cap.dictation;if(!dict)return;
+  dict.onPartial(({text})=>{if(P.listening)P.partials.push(text)});
+  dict.onFinal(({text})=>{if(P.listening){finalText+=' '+text;clearTimeout(P.timer);P.timer=setTimeout(stopMic,700)}});
+  dict.onState(({state})=>{if(state==='idle'&&P.listening){P.listening=false;evaluate(finalText)}});
+}
+async function stopMic(){if(!dict)return;try{await dict.stop()}catch(e){}if(P.listening){P.listening=false;evaluate(finalText)}}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;P.sid=b.dataset.s;renderChips();newWord()});
+$('#pcard').addEventListener('click',e=>{
+  const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p;
+  if(a==='hear')speak(P.target,.85);
+  else if(a==='both')speak(P.target+'. '+P.other+'.',.8);
+  else if(a==='next')newWord();
+  else if(a==='mic'){
+    const d=cap._dictation;
+    if(P.listening){stopMic();return}
+    if(!d){renderCard({c:'otra',t:cap._dictation===null?'El micrófono no está disponible aquí.':'Preparando el micrófono… toca de nuevo en un momento.',s:cap._dictation===null?'Funciona en Chrome (computador o celular) y en la app de escritorio de Claude.':''});return}
+    P.partials=[];finalText='';P.listening=true;
+    d.start().catch(err=>{P.listening=false;renderCard({c:'otra',t:err&&err.code==='not_granted'?'Sin permiso para usar el micrófono.':'No se pudo iniciar el micrófono.',s:err&&err.code==='not_granted'?'Actívalo en el permiso del sitio.':''})});
+    renderCard();
+    clearTimeout(P.timer);P.timer=setTimeout(stopMic,6000);
+  }
+});
 
 /* ---------- vocabulario ---------- */
 function vid(c){const s=(c.tipo==='palabra'?'w-':'f-')+c.texto.toLowerCase();let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return (c.tipo==='palabra'?'w-'+c.texto.toLowerCase().replace(/[^a-z]/g,'').slice(0,40):'f')+'-'+(h>>>0).toString(36)}
@@ -355,6 +502,7 @@ async function vocabInit(){
   try{
     const uid=await user.id();
     vcol='data/users/'+uid;
+    db.doc(vcol+'/lists/pron/stats').get().then(s=>{if(s&&s.exists&&!Object.keys(P.stats).length){P.stats={...(s.data().stats||{})};if(!$('#pron').hidden){renderChips();renderCard()}}}).catch(()=>{});
     db.collection(vcol).onSnapshot(snap=>{
       S.vocab=snap.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0));renderVocab();
     },()=>{renderVocab()});
@@ -396,11 +544,12 @@ $('#copyvoc').addEventListener('click',async()=>{
 
 /* ---------- pestañas y navegación ---------- */
 function tab(v){
-  const r=v==='read';
-  $('#tab-read').setAttribute('aria-selected',r);$('#tab-voc').setAttribute('aria-selected',!r);
-  $('#read').hidden=!r;$('#bar').hidden=!r;$('#voc').hidden=r;closeSheet();
+  closeSheet();
+  ['read','voc','pron'].forEach(x=>$('#tab-'+x).setAttribute('aria-selected',x===v));
+  $('#read').hidden=v!=='read';$('#bar').hidden=v!=='read';$('#voc').hidden=v!=='voc';$('#pron').hidden=v!=='pron';
+  if(v==='pron'&&!P.target){renderChips();newWord()}
 }
-$('#tab-read').onclick=()=>tab('read');$('#tab-voc').onclick=()=>tab('voc');
+$('#tab-read').onclick=()=>tab('read');$('#tab-voc').onclick=()=>tab('voc');$('#tab-pron').onclick=()=>tab('pron');
 $('#m-word').onclick=()=>setMode('word');$('#m-phrase').onclick=()=>setMode('phrase');
 $('#prev').onclick=$('#prev2').onclick=()=>go(S.pi-1);
 $('#next').onclick=$('#next2').onclick=()=>go(S.pi+1);
@@ -413,6 +562,8 @@ fetch('timaeus.json').then(r=>r.json()).then(d=>{
   renderPage();
 }).catch(()=>{$('#text').innerHTML='<p class="err">No se pudo cargar el texto.</p>'});
 vocabInit();
+pstatsLoad();
+dictInit();
 }
 </script>
 </body>
