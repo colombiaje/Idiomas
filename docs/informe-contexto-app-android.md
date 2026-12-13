@@ -6,6 +6,7 @@ Fecha: 13 dic 2026. Origen: chat "Agentes de IA vs skills" (lector web del Timeo
 - Usuario: Jorge (Colombia), hispanohablante, principiante en inglés. Quiere hacerse entender (acepta algo de acento), con la mejor exactitud posible, sobre todo en pronunciación.
 - Método (el de BalanceJava): diagnosticar y explicar opciones antes de cambiar código → cambios conservadores → push a GitHub → build (APK) con enlace en el chat → prueba en dispositivos → informe en puntos numerados con causa raíz → corrección.
 - Dispositivos de prueba: Xiaomi 13T (teléfono) y Xiaomi Pad 5 (tableta).
+- Android Studio: el proyecto también se clona en el computador de Jorge y se mantiene al día con `git pull` cuando haga falta (revisar código, compilar localmente). Desde el inicio el proyecto debe abrir y compilar sin cambios en Android Studio (estructura Gradle estándar, sin claves en el repo).
 - Primero los pendientes pequeños; lo complejo al final. Respuestas breves y directas.
 
 ## 2. Antecedente: lector web (ya existe)
