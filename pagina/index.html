@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lector de inglés: Timeo</title>
+<meta name="claude:search" content="Lector interactivo para aprender inglés leyendo el Timeo de Platón en la traducción inglesa de Jowett. Al tocar una palabra o marcar una frase aparece su traducción, pronunciación con audio, idea raíz, etimología y formación. Las palabras se pueden guardar en un vocabulario personal para repasar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1a1d24,#e6e8ec);--soft:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#263241);--panel:light-dark(#f3f5f9,#172231);--blue:#1c3f94;--blue-ink:light-dark(#1c3f94,#9db6ff);--acc:#e5533d;--hl:light-dark(#ffe0d8,#5b2a22);--hl2:light-dark(#fff1c9,#4a3d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:18px 16px 0}
+.top .in{max-width:760px;margin:0 auto}
+.top h1{font:700 34px/1.05 Literata,Georgia,serif;margin:0}
+.top p{margin:6px 0 14px;opacity:.85;font-size:15px}
+.tabs{display:flex;gap:4px}
+.tabs button{background:transparent;border:0;color:#fff;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;font-weight:600;opacity:.8}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--blue-ink);opacity:1}
+</style>
+<header class="top"><div class="in">
+<h1>Timeo</h1>
+<p>Platón · traducción inglesa de Benjamin Jowett (1871)</p>
+<div class="tabs" role="tablist">
+<button id="tab-read" role="tab" aria-selected="true">Leer</button>
+<button id="tab-voc" role="tab" aria-selected="false">Vocabulario <span id="vcount"></span></button>
+</div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:760px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:var(--panel);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:8px 16px;min-height:40px;border-radius:999px;font-weight:600;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.nav button:disabled{opacity:.35}
+.nav select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
+.hint{max-width:760px;margin:0 auto;padding:6px 16px 0;color:var(--soft);font-size:14px;min-height:28px}
+.hint b{color:var(--acc)}
+</style>
+<div class="bar" id="bar"><div class="in">
+<div class="seg" role="group" aria-label="Modo de selección">
+<button id="m-word" aria-pressed="true">Palabra</button>
+<button id="m-phrase" aria-pressed="false">Frase</button>
+</div>
+<div class="nav">
+<button id="prev" aria-label="Página anterior">‹</button>
+<select id="pagesel" aria-label="Página"></select>
+<button id="next" aria-label="Página siguiente">›</button>
+</div>
+</div></div>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:4px 16px 60vh}
+#text p{font:19px/1.75 Literata,Georgia,serif;margin:0 0 1.1em}
+.sp{font:700 13px/1 "Source Sans 3",sans-serif;letter-spacing:.02em;color:var(--blue-ink);margin-right:6px}
+.w{border-radius:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.w:hover{background:var(--panel)}
+.w.sel{background:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+.w.start{background:var(--hl2);box-shadow:0 0 0 2px var(--acc)}
+.loading{color:var(--soft);padding:40px 0}
+.pgfoot{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.pgfoot button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+</style>
+<main id="read">
+<div class="hint" id="hint">Toca una palabra para ver su explicación.</div>
+<div id="text"><p class="loading">Cargando el texto…</p></div>
+<div class="pgfoot"><button id="prev2">‹ Anterior</button><button id="next2">Siguiente ›</button></div>
+</main>
+
+<style>
+#voc{max-width:760px;margin:0 auto;padding:16px 16px 60vh}
+#voc h2{font:700 24px/1.1 Literata,serif;margin:4px 0 6px}
+#voc .sub{color:var(--soft);margin:0 0 14px}
+.vtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.vtools button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.vitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.vitem .t{font:600 18px/1.3 Literata,serif;cursor:pointer;color:var(--blue-ink)}
+.vitem .m{color:var(--soft);font-size:15px;grid-column:1}
+.vitem .del{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--soft)}
+.empty{color:var(--soft);padding:20px 0}
+</style>
+<section id="voc" hidden>
+<h2>Mi vocabulario</h2>
+<p class="sub">Palabras y frases guardadas desde la lectura. Toca una para volver a ver su explicación.</p>
+<div class="vtools"><button id="copyvoc">Copiar lista</button><span id="copymsg" class="sub"></span></div>
+<div id="vlist"><p class="empty">Cargando…</p></div>
+</section>
+
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:3px solid var(--blue);box-shadow:0 -10px 30px rgba(0,0,0,.18);max-height:72vh;overflow:auto;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .22s ease}
+.sheet.open{transform:none}
+.sheet .in{max-width:760px;margin:0 auto;padding:14px 16px 28px}
+.sh-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.sh-word{font:700 28px/1.1 Literata,serif;color:var(--blue-ink);overflow-wrap:anywhere}
+.sh-phrase{font:600 19px/1.4 Literata,serif;color:var(--blue-ink)}
+.close{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:20px}
+.pron{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0 4px;color:var(--soft)}
+.pron .ipa{font-size:18px;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.acts button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.acts button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.acts button.saved{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts svg{width:18px;height:18px}
+.blk{margin-top:14px}
+.blk h3{font:700 13px/1.2 "Source Sans 3",sans-serif;color:var(--acc);margin:0 0 3px;letter-spacing:.02em}
+.blk p{margin:0;font-size:17px}
+.big{font:600 21px/1.35 Literata,serif}
+.ex{background:var(--panel);border-radius:12px;padding:10px 12px}
+.ex .en{font:17px/1.5 Literata,serif}
+.ex .es{color:var(--soft);font-size:15px}
+.ex button{float:right;margin-left:8px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+.ex button svg{width:16px;height:16px}
+.arch{border-left:4px solid var(--acc);padding:6px 10px;background:var(--hl2);border-radius:0 8px 8px 0}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--blue-ink);cursor:pointer}
+ul.sm{margin:2px 0 0;padding-left:20px}
+.err{color:var(--acc)}
+.dots::after{content:"…";animation:d 1.2s infinite steps(4)}
+@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-label="Explicación"><div class="in" id="sheetin"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON_SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+const ICON_SLOW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const ICON_SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+
+const S={pages:[],paras:[],pi:0,mode:'word',words:[],start:null,sel:[],cache:{},vocab:[],ctl:null};
+const cap={};
+const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+['sample','tts','db','user'].forEach(n=>{cap[n]=use(n).then(v=>(cap['_'+n]=v,v)).catch(()=>null)});
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- texto y páginas ---------- */
+function buildPages(paras){
+  const pages=[];let cur=[],n=0;
+  paras.forEach((p,i)=>{cur.push(i);n+=p.split(' ').length;if(n>=420){pages.push(cur);cur=[];n=0}});
+  if(cur.length)pages.push(cur);
+  return pages;
+}
+function renderPage(){
+  const ids=S.pages[S.pi];S.words=[];
+  const html=ids.map(pi=>{
+    let t=S.paras[pi],pre='';
+    const m=t.match(/^([A-Z]{3,}):\s*/);
+    if(m){pre='<span class="sp">'+esc(m[1])+'</span>';t=t.slice(m[0].length)}
+    const off=m?m[0].length:0;
+    let out='',re=/[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g,last=0,r;
+    while((r=re.exec(t))){
+      out+=esc(t.slice(last,r.index));
+      const k=S.words.length;S.words.push({w:r[0],p:pi,o:r.index+off});
+      out+='<span class="w" data-k="'+k+'">'+esc(r[0])+'</span>';
+      last=r.index+r[0].length;
+    }
+    out+=esc(t.slice(last));
+    return '<p>'+pre+out+'</p>';
+  }).join('');
+  $('#text').innerHTML=html;
+  $('#pagesel').value=S.pi;
+  [$('#prev'),$('#prev2')].forEach(b=>b.disabled=S.pi===0);
+  [$('#next'),$('#next2')].forEach(b=>b.disabled=S.pi===S.pages.length-1);
+  S.start=null;S.sel=[];
+  store.set('timeo-page',S.pi);
+}
+function go(i){if(i<0||i>=S.pages.length)return;S.pi=i;renderPage();closeSheet();$('#bar').scrollIntoView({block:'start'})}
+
+function sentenceAt(pi,o,len){
+  const t=S.paras[pi];
+  let a=o,b=o+len;
+  while(a>0&&!/[.?!]/.test(t[a-1]))a--;
+  while(b<t.length&&!/[.?!]/.test(t[b]))b++;
+  let s=t.slice(a,Math.min(t.length,b+1)).trim();
+  if(s.length>500){const c=o-a;s='…'+t.slice(Math.max(a,o-220),Math.min(t.length,o+len+220)).trim()+'…'}
+  return s.replace(/^[A-Z]{3,}:\s*/,'');
+}
+
+/* ---------- selección ---------- */
+function clearMarks(){document.querySelectorAll('.w.sel,.w.start').forEach(e=>e.classList.remove('sel','start'))}
+function hint(h){$('#hint').innerHTML=h}
+function setMode(m){
+  S.mode=m;S.start=null;clearMarks();
+  $('#m-word').setAttribute('aria-pressed',m==='word');$('#m-phrase').setAttribute('aria-pressed',m==='phrase');
+  hint(m==='word'?'Toca una palabra para ver su explicación.':'Toca la <b>primera</b> palabra de la frase.');
+}
+$('#text').addEventListener('click',e=>{
+  const el=e.target.closest('.w');if(!el)return;
+  const k=+el.dataset.k;
+  if(S.mode==='word'){clearMarks();el.classList.add('sel');explainWord(k);return}
+  if(S.start===null){clearMarks();S.start=k;el.classList.add('start');hint('Ahora toca la <b>última</b> palabra de la frase.');return}
+  let a=Math.min(S.start,k),b=Math.max(S.start,k);
+  if(b-a>45)b=a+45;
+  clearMarks();
+  for(let i=a;i<=b;i++)document.querySelector('.w[data-k="'+i+'"]')?.classList.add('sel');
+  S.start=null;hint('Toca la <b>primera</b> palabra de otra frase.');
+  explainPhrase(a,b);
+});
+
+/* ---------- Claude ---------- */
+function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw new Error('sin JSON');return JSON.parse(m[0])}
+async function ask(prompt){
+  const sample=cap._sample!==undefined?cap._sample:await Promise.race([cap.sample,new Promise(r=>setTimeout(()=>r(null),8000))]);
+  if(!sample)throw {code:'unavailable'};
+  if(S.ctl)S.ctl.abort();
+  S.ctl=new AbortController();
+  const r=await sample(prompt,{signal:S.ctl.signal});
+  return parseJSON(r.text);
+}
+const BASE='Eres profesor de inglés de un hispanohablante colombiano, principiante, que aprende leyendo filosofía. El texto es el Timeo de Platón en la traducción inglesa de Benjamin Jowett (1871), con un inglés algo antiguo. Responde SOLO con un objeto JSON válido, sin texto antes ni después ni bloques de código. Todo en español, salvo lo que esté en inglés por naturaleza.';
+function wordPrompt(w,sent){
+  return BASE+'\n\nExplica la palabra "'+w+'" tal como se usa en esta frase:\n"'+sent+'"\n\nClaves del JSON:\n'+
+  '{"lema":"forma base en inglés","categoria":"sustantivo, verbo, adjetivo, adverbio, preposición...","formas":"formas principales (p. ej. go – went – gone; plural; comparativo) o cadena vacía",'+
+  '"ipa":"pronunciación IPA americana entre barras","silabas":"sílabas separadas por guiones con la tónica en MAYÚSCULAS, p. ej. con-SID-er","guia":"cómo suena escrito para un hispanohablante, p. ej. kon-SÍ-der",'+
+  '"idea":"la idea raíz que capta la palabra en su origen, en una frase breve (p. ej. understand: estar debajo, sostener)",'+
+  '"traduccion":"traducción en esta frase","otros":["2 a 4 otros significados frecuentes"],'+
+  '"etimologia":"origen con la palabra de partida (latín, griego, germánico, francés antiguo...) y su sentido; menciona parientes en español si los hay",'+
+  '"formacion":{"tipo":"primitiva, derivada o compuesta","partes":"raíz, prefijos y sufijos con su sentido, p. ej. un- (no) + happi (feliz) + -ness (cualidad)"},'+
+  '"ejemplo":{"en":"frase sencilla y moderna con la palabra","es":"su traducción"},'+
+  '"arcaica":true o false (si la palabra o este uso es anticuado hoy),"moderno":"equivalente moderno si es arcaica, o cadena vacía"}';
+}
+function phrasePrompt(p,ctx){
+  return BASE+'\n\nExplica esta frase o fragmento:\n"'+p+'"\n\nContexto:\n"'+ctx+'"\n\nClaves del JSON:\n'+
+  '{"traduccion":"traducción natural","literal":"traducción palabra por palabra, conservando el orden inglés","estructura":"sujeto, verbo y complementos explicados en pocas líneas",'+
+  '"modismos":[{"expresion":"...","significado":"..."}],"arcaismos":[{"palabra":"...","moderno":"..."}],"nota":"aclaración breve del sentido filosófico si hace falta, o cadena vacía"}';
+}
+
+/* ---------- audio ---------- */
+async function speak(text,rate){
+  const t=cap._tts!==undefined?cap._tts:await Promise.race([cap.tts,new Promise(r=>setTimeout(()=>r(null),3000))]);
+  if(t){try{await t.speak(text,{language:'en',rate})}catch(e){if(e&&e.code==='not_granted')cap._tts=null}return}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate<1?.7:1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- panel ---------- */
+const sheet=$('#sheet'),sin=$('#sheetin');
+function openSheet(h){sin.innerHTML=h;sheet.classList.add('open');sheet.scrollTop=0}
+function closeSheet(){sheet.classList.remove('open');if(S.ctl)S.ctl.abort()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+sheet.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='close')closeSheet();
+  else if(a==='say')speak(b.dataset.t,1);
+  else if(a==='slow')speak(b.dataset.t,.7);
+  else if(a==='save')saveCurrent(b);
+  else if(a==='retry')S.retry&&S.retry();
+});
+const head=(title,cls,t)=>'<div class="sh-top"><div class="'+cls+'">'+esc(title)+'</div><button class="close" data-a="close" aria-label="Cerrar">×</button></div>';
+const blk=(h,b)=>b?'<div class="blk"><h3>'+h+'</h3>'+b+'</div>':'';
+function failMsg(e){
+  if(e&&e.code==='unavailable')return 'La consulta a Claude no está disponible en esta vista. Abre la página desde Claude, con tu cuenta.';
+  if(e&&e.code==='not_granted')return 'Falta dar permiso para consultar a Claude.';
+  if(e&&e.code==='rate_limited')return 'Demasiadas consultas seguidas. Espera un momento y vuelve a intentar.';
+  return 'No se pudo obtener la explicación.';
+}
+
+async function explainWord(k){
+  const it=S.words[k],w=it.w,sent=sentenceAt(it.p,it.o,w.length);
+  const key='w|'+w.toLowerCase()+'|'+sent;
+  S.cur=null;
+  S.retry=()=>explainWord(k);
+  if(S.cache[key]){showWord(w,S.cache[key],sent);return}
+  openSheet(head(w,'sh-word')+'<div class="acts"><button data-a="say" data-t="'+esc(w)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(w)+'">'+ICON_SLOW+'Lento</button></div><p class="loading dots">Consultando a Claude</p>');
+  try{const d=await ask(wordPrompt(w,sent));S.cache[key]=d;showWord(w,d,sent)}
+  catch(e){if(e&&e.name==='AbortError')return;openSheet(head(w,'sh-word')+'<p class="err">'+esc(failMsg(e))+'</p><div class="acts"><button data-a="retry">Reintentar</button></div>')}
+}
+function showWord(w,d,sent,fromVocab){
+  const lemma=d.lema||w;
+  S.cur={tipo:'palabra',texto:lemma,info:d,contexto:sent||'',pagina:S.pi+1};
+  const id=vid(S.cur);const saved=S.vocab.some(v=>v.id===id);
+  const f=d.formacion||{};
+  const more=
+    blk('Categoría',esc(d.categoria)+(d.formas?' · '+esc(d.formas):''))+
+    blk('Otros significados',Array.isArray(d.otros)&&d.otros.length?'<ul class="sm">'+d.otros.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ul>':'')+
+    blk('Etimología','<p>'+esc(d.etimologia)+'</p>')+
+    blk('Formación','<p><b>'+esc(f.tipo)+'</b>'+(f.partes?': '+esc(f.partes):'')+'</p>');
+  openSheet(head(w.toLowerCase()===String(lemma).toLowerCase()?w:w+' → '+lemma,'sh-word')+
+    '<div class="pron"><span class="ipa">'+esc(d.ipa)+'</span><span>'+esc(d.silabas)+'</span><span>suena: <b>'+esc(d.guia)+'</b></span></div>'+
+    '<div class="acts"><button class="pri" data-a="say" data-t="'+esc(lemma)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(lemma)+'">'+ICON_SLOW+'Lento</button>'+
+    '<button data-a="save" class="'+(saved?'saved':'')+'">'+ICON_SAVE+(saved?'Guardada':'Guardar')+'</button></div>'+
+    (d.arcaica?'<div class="blk arch"><b>Uso antiguo.</b> '+(d.moderno?'Hoy se diría: <b>'+esc(d.moderno)+'</b>':'')+'</div>':'')+
+    blk('Idea raíz','<p class="big">'+esc(d.idea)+'</p>')+
+    blk('Traducción aquí','<p class="big">'+esc(d.traduccion)+'</p>')+
+    (d.ejemplo&&d.ejemplo.en?blk('Ejemplo','<div class="ex"><button data-a="slow" data-t="'+esc(d.ejemplo.en)+'" aria-label="Escuchar ejemplo">'+ICON_SPK+'</button><div class="en">'+esc(d.ejemplo.en)+'</div><div class="es">'+esc(d.ejemplo.es)+'</div></div>'):'')+
+    '<details><summary>Ver más: etimología y formación</summary>'+more+'</details>');
+}
+async function explainPhrase(a,b){
+  const ws=S.words.slice(a,b+1);
+  const t0=S.paras[ws[0].p];
+  let phrase;
+  if(ws[0].p===ws[ws.length-1].p){phrase=t0.slice(ws[0].o,ws[ws.length-1].o+ws[ws.length-1].w.length)}
+  else phrase=ws.map(x=>x.w).join(' ');
+  const ctx=sentenceAt(ws[0].p,ws[0].o,1);
+  const key='f|'+phrase;
+  S.cur=null;S.retry=()=>explainPhrase(a,b);
+  if(S.cache[key]){showPhrase(phrase,S.cache[key],ctx);return}
+  openSheet(head(phrase,'sh-phrase')+'<div class="acts"><button data-a="slow" data-t="'+esc(phrase)+'">'+ICON_SLOW+'Escuchar lento</button></div><p class="loading dots">Consultando a Claude</p>');
+  try{const d=await ask(phrasePrompt(phrase,ctx));S.cache[key]=d;showPhrase(phrase,d,ctx)}
+  catch(e){if(e&&e.name==='AbortError')return;openSheet(head(phrase,'sh-phrase')+'<p class="err">'+esc(failMsg(e))+'</p><div class="acts"><button data-a="retry">Reintentar</button></div>')}
+}
+function showPhrase(p,d,ctx){
+  S.cur={tipo:'frase',texto:p,info:d,contexto:ctx||'',pagina:S.pi+1};
+  const id=vid(S.cur);const saved=S.vocab.some(v=>v.id===id);
+  const list=(arr,a,b)=>Array.isArray(arr)&&arr.length?'<ul class="sm">'+arr.map(x=>'<li><b>'+esc(x[a])+'</b>: '+esc(x[b])+'</li>').join('')+'</ul>':'';
+  openSheet(head(p,'sh-phrase')+
+    '<div class="acts"><button class="pri" data-a="say" data-t="'+esc(p)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(p)+'">'+ICON_SLOW+'Lento</button>'+
+    '<button data-a="save" class="'+(saved?'saved':'')+'">'+ICON_SAVE+(saved?'Guardada':'Guardar')+'</button></div>'+
+    blk('Traducción','<p class="big">'+esc(d.traduccion)+'</p>')+
+    blk('Palabra por palabra','<p>'+esc(d.literal)+'</p>')+
+    blk('Estructura','<p>'+esc(d.estructura)+'</p>')+
+    blk('Expresiones',list(d.modismos,'expresion','significado'))+
+    blk('Palabras antiguas',list(d.arcaismos,'palabra','moderno'))+
+    blk('Nota',d.nota?'<p>'+esc(d.nota)+'</p>':''));
+}
+
+/* ---------- vocabulario ---------- */
+function vid(c){const s=(c.tipo==='palabra'?'w-':'f-')+c.texto.toLowerCase();let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return (c.tipo==='palabra'?'w-'+c.texto.toLowerCase().replace(/[^a-z]/g,'').slice(0,40):'f')+'-'+(h>>>0).toString(36)}
+let vcol=null;
+async function vocabInit(){
+  const [db,user]=await Promise.all([cap.db,cap.user]);
+  if(!db||!user){S.vocab=store.get('timeo-vocab')||[];renderVocab(true);return}
+  try{
+    const uid=await user.id();
+    vcol='data/users/'+uid;
+    db.collection(vcol).onSnapshot(snap=>{
+      S.vocab=snap.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0));renderVocab();
+    },()=>{renderVocab()});
+  }catch(e){S.vocab=store.get('timeo-vocab')||[];renderVocab(true)}
+}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function saveCurrent(btn){
+  if(!S.cur)return;
+  const rec={...S.cur,id:vid(S.cur),fuente:'Timeo (Jowett)',fecha:today(),ts:Date.now()};
+  const exists=S.vocab.some(v=>v.id===rec.id);
+  const db=cap._db;
+  try{
+    if(db&&vcol){
+      if(exists)await db.doc(vcol+'/'+rec.id).delete();else await db.doc(vcol+'/'+rec.id).set(rec);
+    }else{
+      S.vocab=exists?S.vocab.filter(v=>v.id!==rec.id):[rec,...S.vocab];store.set('timeo-vocab',S.vocab);renderVocab(true);
+    }
+    btn.classList.toggle('saved',!exists);btn.innerHTML=ICON_SAVE+(exists?'Guardar':'Guardada');
+  }catch(e){btn.textContent='No se pudo guardar'}
+}
+function renderVocab(local){
+  $('#vcount').textContent=S.vocab.length?'('+S.vocab.length+')':'';
+  const l=$('#vlist');
+  if(!S.vocab.length){l.innerHTML='<p class="empty">Aún no has guardado palabras. En la lectura, toca una palabra y luego «Guardar».'+(local?' (Se guardan solo en este dispositivo.)':'')+'</p>';return}
+  l.innerHTML=S.vocab.map((v,i)=>'<div class="vitem"><div class="t" data-i="'+i+'">'+esc(v.texto)+'</div><button class="del" data-d="'+i+'" aria-label="Quitar">×</button><div class="m">'+esc(v.tipo==='palabra'?[v.info.ipa,v.info.traduccion].filter(Boolean).join(' · '):v.info.traduccion)+'</div></div>').join('');
+}
+$('#vlist').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-i]'),d=e.target.closest('[data-d]');
+  if(t){const v=S.vocab[+t.dataset.i];if(v.tipo==='palabra')showWord(v.texto,v.info,v.contexto);else showPhrase(v.texto,v.info,v.contexto)}
+  if(d){const v=S.vocab[+d.dataset.d];
+    if(cap._db&&vcol){try{await cap._db.doc(vcol+'/'+v.id).delete()}catch(e){}}
+    else{S.vocab=S.vocab.filter(x=>x.id!==v.id);store.set('timeo-vocab',S.vocab);renderVocab(true)}}
+});
+$('#copyvoc').addEventListener('click',async()=>{
+  const rows=S.vocab.map(v=>'| '+v.texto+' | '+(v.info.traduccion||'')+' | '+(v.info.ipa||'')+' | '+(v.fuente||'')+' p. '+(v.pagina||'')+' | '+(v.fecha||'')+' |');
+  const txt='| Palabra / frase | Traducción | Pronunciación | Fuente | Fecha |\n|---|---|---|---|---|\n'+rows.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('#copymsg').textContent='Copiada.'}catch(e){$('#copymsg').textContent='No se pudo copiar.'}
+});
+
+/* ---------- pestañas y navegación ---------- */
+function tab(v){
+  const r=v==='read';
+  $('#tab-read').setAttribute('aria-selected',r);$('#tab-voc').setAttribute('aria-selected',!r);
+  $('#read').hidden=!r;$('#bar').hidden=!r;$('#voc').hidden=r;closeSheet();
+}
+$('#tab-read').onclick=()=>tab('read');$('#tab-voc').onclick=()=>tab('voc');
+$('#m-word').onclick=()=>setMode('word');$('#m-phrase').onclick=()=>setMode('phrase');
+$('#prev').onclick=$('#prev2').onclick=()=>go(S.pi-1);
+$('#next').onclick=$('#next2').onclick=()=>go(S.pi+1);
+$('#pagesel').onchange=e=>go(+e.target.value);
+
+fetch('timaeus.json').then(r=>r.json()).then(d=>{
+  S.paras=d.paragraphs;S.pages=buildPages(S.paras);
+  $('#pagesel').innerHTML=S.pages.map((_,i)=>'<option value="'+i+'">Página '+(i+1)+' de '+S.pages.length+'</option>').join('');
+  const saved=store.get('timeo-page');S.pi=Number.isInteger(saved)&&saved<S.pages.length?saved:0;
+  renderPage();
+}).catch(()=>{$('#text').innerHTML='<p class="err">No se pudo cargar el texto.</p>'});
+vocabInit();
+}
+</script>
+</body>
+</html>
