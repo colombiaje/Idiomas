@@ -36,7 +36,13 @@ Fecha: 13 dic 2026. Origen: chat "Agentes de IA vs skills" (lector web del Timeo
 3. Podcasts sincronizados — 1-2 semanas.
 4. Música con letra sincronizada — 1 semana.
 
-## 5. Pendientes por decidir al inicio del chat nuevo
-- Repositorio: ¿nuevo (p. ej. colombiaje/IdiomasAndroid) o carpeta dentro de colombiaje/Idiomas?
+## 5. Identidad del proyecto (decidido)
+- Repositorio y proyecto de Android Studio: **colombiaje/IdiomasJava**.
+- Identificador de la app (applicationId / paquete): **com.colombiaje.idiomas** (neutro; no cambia aunque cambie el nombre visible).
+- Nombre visible de la app: **Crátilo** (en código y archivos sin tilde: `Cratilo`).
+- Lema en la pantalla de inicio: **Onoma y Rhema** (ὄνομα y ῥῆμα: nombre y verbo; su unión forma el lógos — Platón, *Sofista*; Aristóteles, *Peri Hermeneias*).
+- Nombre alternativo reservado: **Onorema** (búsqueda del 13 dic 2026 sin coincidencias). Antes de publicar en Google Play, verificar marca "Crátilo" en la SIC.
+
+## 6. Pendientes al inicio del chat nuevo
 - Crear cuentas y claves: API de Anthropic y Azure Speech (el usuario las crea; las claves nunca se escriben en el chat ni en el repo).
-- Nombre de la app y versión mínima de Android.
+- Versión mínima de Android (los dispositivos de prueba son Xiaomi 13T y Pad 5).
