@@ -129,6 +129,7 @@ details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--blue-ink);cursor:pointer}
 ul.sm{margin:2px 0 0;padding-left:20px}
 .err{color:var(--acc)}
+.pron .close svg{width:16px;height:16px}
 .sheet .aud{padding:10px 16px 0;color:var(--acc);font-size:14px;font-weight:600}
 .dots::after{content:"…";animation:d 1.2s infinite steps(4)}
 @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
@@ -227,7 +228,7 @@ const BASE='Eres profesor de inglés de un hispanohablante colombiano, principia
 function wordPrompt(w,sent){
   return BASE+'\n\nExplica la palabra "'+w+'" tal como se usa en esta frase:\n"'+sent+'"\n\nClaves del JSON:\n'+
   '{"lema":"forma base en inglés","categoria":"sustantivo, verbo, adjetivo, adverbio, preposición...","formas":"formas principales (p. ej. go – went – gone; plural; comparativo) o cadena vacía",'+
-  '"ipa":"pronunciación IPA americana entre barras","silabas":"sílabas separadas por guiones con la tónica en MAYÚSCULAS, p. ej. con-SID-er","guia":"cómo suena escrito para un hispanohablante, p. ej. kon-SÍ-der",'+
+  '"ipa":"pronunciación IPA americana, entre barras, de la palabra EXACTA tal como aparece en el texto (no de su forma base)","silabas":"sílabas de esa misma palabra exacta, separadas por guiones, con la tónica en MAYÚSCULAS, p. ej. con-SID-er","guia":"cómo suena esa palabra exacta escrita para un hispanohablante, p. ej. kon-SÍ-der","ipa_lema":"IPA de la forma base si es distinta de la palabra exacta, o cadena vacía",'+
   '"idea":"la idea raíz que capta la palabra en su origen, en una frase breve (p. ej. understand: estar debajo, sostener)",'+
   '"traduccion":"traducción en esta frase","otros":["2 a 4 otros significados frecuentes"],'+
   '"etimologia":"origen con la palabra de partida (latín, griego, germánico, francés antiguo...) y su sentido; menciona parientes en español si los hay",'+
@@ -296,7 +297,8 @@ async function explainWord(k){
 }
 function showWord(w,d,sent,fromVocab){
   const lemma=d.lema||w;
-  S.cur={tipo:'palabra',texto:lemma,info:d,contexto:sent||'',pagina:S.pi+1};
+  S.cur={tipo:'palabra',texto:w,info:d,contexto:sent||'',pagina:S.pi+1};
+  const diff=String(lemma).toLowerCase()!==w.toLowerCase();
   const id=vid(S.cur);const saved=S.vocab.some(v=>v.id===id);
   const f=d.formacion||{};
   const more=
@@ -304,9 +306,10 @@ function showWord(w,d,sent,fromVocab){
     blk('Otros significados',Array.isArray(d.otros)&&d.otros.length?'<ul class="sm">'+d.otros.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ul>':'')+
     blk('Etimología','<p>'+esc(d.etimologia)+'</p>')+
     blk('Formación','<p><b>'+esc(f.tipo)+'</b>'+(f.partes?': '+esc(f.partes):'')+'</p>');
-  openSheet(head(w.toLowerCase()===String(lemma).toLowerCase()?w:w+' → '+lemma,'sh-word')+
+  openSheet(head(w,'sh-word')+
     '<div class="pron"><span class="ipa">'+esc(d.ipa)+'</span><span>'+esc(d.silabas)+'</span><span>suena: <b>'+esc(d.guia)+'</b></span></div>'+
-    '<div class="acts"><button class="pri" data-a="say" data-t="'+esc(lemma)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(lemma)+'">'+ICON_SLOW+'Lento</button>'+
+    (diff?'<div class="pron">Forma base: <b>'+esc(lemma)+'</b>'+(d.ipa_lema?' <span class="ipa">'+esc(d.ipa_lema)+'</span>':'')+' <button class="close" style="width:40px;height:40px" data-a="say" data-t="'+esc(lemma)+'" aria-label="Escuchar forma base">'+ICON_SLOW+'</button></div>':'')+
+    '<div class="acts"><button class="pri" data-a="say" data-t="'+esc(w)+'">'+ICON_SPK+'Escuchar</button><button data-a="slow" data-t="'+esc(w)+'">'+ICON_SLOW+'Lento</button>'+
     '<button data-a="save" class="'+(saved?'saved':'')+'">'+ICON_SAVE+(saved?'Guardada':'Guardar')+'</button></div>'+
     (d.arcaica?'<div class="blk arch"><b>Uso antiguo.</b> '+(d.moderno?'Hoy se diría: <b>'+esc(d.moderno)+'</b>':'')+'</div>':'')+
     blk('Idea raíz','<p class="big">'+esc(d.idea)+'</p>')+
